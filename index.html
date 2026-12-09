@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omni Abliteration Lab — a student-built AI that answers to its owner</title>
+<meta name="description" content="DIY abliteration of Qwen3-Omni 30B at full BF16 precision by an American River College student. Every run logged with real numbers, failures included. Tips rent GPU time.">
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --muted:#9da7b3; --accent:#f778ba; --accent2:#79c0ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.6; }
+  .wrap { max-width:760px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:2.1rem; line-height:1.2; margin:0 0 8px; }
+  h2 { font-size:1.3rem; margin:40px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  .tag { color:var(--accent); font-weight:600; letter-spacing:.02em; }
+  .sub { color:var(--muted); font-size:1.05rem; margin:0 0 24px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; margin:16px 0; }
+  .btns { display:flex; flex-wrap:wrap; gap:12px; margin:20px 0 4px; }
+  .btn { display:inline-block; padding:12px 22px; border-radius:10px; font-weight:700; text-decoration:none; font-size:1rem; }
+  .btn-kofi { background:#ff5e5b; color:#fff; }
+  .btn-lib { background:#f6c915; color:#1a1a1a; }
+  .btn-x { background:#e6edf3; color:#0d1117; }
+  ul.log { padding-left:20px; }
+  ul.log li { margin:10px 0; }
+  .num { color:var(--accent2); font-weight:700; }
+  .small { color:var(--muted); font-size:.92rem; }
+  footer { margin-top:48px; color:var(--muted); font-size:.9rem; border-top:1px solid var(--line); padding-top:16px; }
+  a { color:var(--accent2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="tag">OMNI ABLITERATION LAB</p>
+  <h1>The AI I wanted didn't exist.<br>So I'm building it.</h1>
+  <p class="sub">I'm Nick, a student at American River College. I'm building my own AI instead of renting one — a model that sees, hears, and speaks, running on hardware I control, answering to me instead of a policy team.</p>
+
+  <div class="btns">
+    <a class="btn btn-kofi" href="https://ko-fi.com/calinico26">☕ Support on Ko-fi</a>
+    <a class="btn btn-lib" href="https://liberapay.com/CaliNico26/donate">Weekly on Liberapay</a>
+    <a class="btn btn-x" href="https://x.com/CaliNico26">Follow on X</a>
+  </div>
+
+  <h2>The project</h2>
+  <p>I took the stock <strong>Qwen3-Omni 30B</strong> — the newest omni model with downloadable weights — and I'm removing its refusal training by hand. The technique is called <em>abliteration</em>: find the directions in the model's activations that produce refusals, and orthogonalize them away. Thinker only; the vision tower, audio tower, and the Talker (its voice) stay untouched.</p>
+  <p>Two rules I don't break:</p>
+  <ul>
+    <li><strong>Full BF16 precision, always.</strong> No quantized or "leaner" build if it costs the model knowledge.</li>
+    <li><strong>Graded, not vibes.</strong> Every version is scored on how often it refuses <em>and</em> how capable it still is. I keep the best-graded version, not the last one.</li>
+  </ul>
+
+  <h2>The log so far (real numbers, failures included)</h2>
+  <ul class="log">
+    <li><strong>Dec 5–6, 2026 — The model that doesn't exist.</strong> The rumored public abliterated Qwen3-Omni repo doesn't exist; the only full copy is gated. Decision: ablate the stock model myself.</li>
+    <li><strong>Dec 7, 2026 — Ablation v1.</strong> Ran in <span class="num">443 seconds</span> on one A100-80GB. Eval: <span class="num">22/24</span> harmful prompts still refused, <span class="num">12/12</span> harmless answered, reasoning check correct. Honest verdict: v1's refusal reduction is weak. v2 — a graded layer sweep — is built and queued.</li>
+    <li><strong>Dec 7, 2026 — The serving saga.</strong> Five bugs deep in vLLM-Omni serving, root-caused to a flashinfer/CUDA toolchain clash at engine startup. The ablated weights were verified intact: 70.5&nbsp;GB, <span class="num">28,010 weight keys</span>, identical key set to stock. The model was never the problem.</li>
+    <li><strong>Dec 7–8, 2026 — The quota odyssey.</strong> A crash-looping debug container burned the old Modal workspace to 100% of its limit. On Azure, the automated layer declined every direct GPU quota request; four support tickets came back with the identical AI-generated line claiming a generally-available VM size "is not supported." A human-review challenge is in. 31 more tickets are queued behind Azure's daily filing limit.</li>
+    <li><strong>Dec 8, 2026 — The tip jar goes live.</strong> Ko-fi and Liberapay launched, first public post on X. This page is the third door.</li>
+  </ul>
+
+  <h2>What support buys</h2>
+  <div class="card">
+    <p style="margin-top:0"><strong>Current goal: $150 — the first rented-GPU ablation sprint.</strong></p>
+    <p>Donations buy rented GPU time by the hour, and nothing else. At ~$1.59/hr for an A100 80GB, <strong>$5 ≈ three hours ≈ several full ablation-and-grading cycles</strong>, each one published here with its numbers. If this goal lands, the next rung is a bigger multi-GPU rental, where the whole grading sweep runs in parallel instead of one candidate at a time.</p>
+    <p class="small">No company, no sponsors, no subscription. A student, a 30B model, and a public notebook. Base model: Qwen3-Omni-30B-A3B-Instruct (Apache 2.0, © Alibaba). This is an independent project, not affiliated with Alibaba or the Qwen team.</p>
+    <div class="btns">
+      <a class="btn btn-kofi" href="https://ko-fi.com/calinico26">☕ Ko-fi — one-off tips &amp; the goal</a>
+      <a class="btn btn-lib" href="https://liberapay.com/CaliNico26/donate">Liberapay — weekly pledges</a>
+    </div>
+  </div>
+
+  <footer>
+    © 2026 Nicolas Castro · Omni Abliteration Lab · Build log &amp; posts: <a href="https://ko-fi.com/calinico26">ko-fi.com/calinico26</a> · <a href="https://x.com/CaliNico26">@CaliNico26</a>
+  </footer>
+
+</div>
+</body>
+</html>
